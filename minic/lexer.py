@@ -60,6 +60,33 @@ KEYWORDS = {
     "false": TokenType.FALSE,
 }
 
+TWO_CHAR_OPS = {
+    "->": TokenType.ARROW,
+    "==": TokenType.EQ,
+    "!=": TokenType.NEQ,
+    "<=": TokenType.LTE,
+    ">=": TokenType.GTE,
+    "&&": TokenType.AND,
+    "||": TokenType.OR,
+}
+
+SINGLE_CHAR_OPS = {
+    "+": TokenType.PLUS,
+    "-": TokenType.MINUS,
+    "*": TokenType.STAR,
+    "/": TokenType.SLASH,
+    "(": TokenType.LPAREN,
+    ")": TokenType.RPAREN,
+    "{": TokenType.LBRACE,
+    "}": TokenType.RBRACE,
+    ",": TokenType.COMMA,
+    ";": TokenType.SEMICOLON,
+    "!": TokenType.BANG,
+    "=": TokenType.ASSIGN,
+    "<": TokenType.LT,
+    ">": TokenType.GT,
+}
+
 
 @dataclass(frozen=True)
 class Token:
@@ -105,6 +132,7 @@ class Lexer:
                 self.advance()
                 continue
 
+            # Skip single-line comments starting with //
             if ch == "/" and self.peek(1) == "/":
                 while self.peek() not in ("\n", "\0"):
                     self.advance()
@@ -130,47 +158,18 @@ class Lexer:
                 tokens.append(Token(tok_type, text, start_line, start_col))
                 continue
 
-            # Two-character operators (demonstrating maximal munch)
+            # Two-character operators (maximal munch)
             two_char = ch + self.peek(1)
-            if two_char == "->":
+            if two_char in TWO_CHAR_OPS:
                 self.advance()
                 self.advance()
-                tokens.append(Token(TokenType.ARROW, "->", start_line, start_col))
+                tokens.append(Token(TWO_CHAR_OPS[two_char], two_char, start_line, start_col))
                 continue
 
-            two_char_map = {
-                "==": TokenType.EQ,
-                "!=": TokenType.NEQ,
-                "<=": TokenType.LTE,
-                ">=": TokenType.GTE,
-                "&&": TokenType.AND,
-                "||": TokenType.OR,
-            }
-            if two_char in two_char_map:
-                self.advance()
-                self.advance()
-                tokens.append(Token(two_char_map[two_char], two_char, start_line, start_col))
-                continue
             # Single-character tokens
-            single_map = {
-                "+": TokenType.PLUS,
-                "-": TokenType.MINUS,
-                "*": TokenType.STAR,
-                "/": TokenType.SLASH,
-                "(": TokenType.LPAREN,
-                ")": TokenType.RPAREN,
-                "{": TokenType.LBRACE,
-                "}": TokenType.RBRACE,
-                ",": TokenType.COMMA,
-                ";": TokenType.SEMICOLON,
-                "!": TokenType.BANG,
-                "=": TokenType.ASSIGN,
-                "<": TokenType.LT,
-                ">": TokenType.GT,
-            }
-            if ch in single_map:
+            if ch in SINGLE_CHAR_OPS:
                 self.advance()
-                tokens.append(Token(single_map[ch], ch, start_line, start_col))
+                tokens.append(Token(SINGLE_CHAR_OPS[ch], ch, start_line, start_col))
                 continue
 
             raise LexerError(f"Unexpected character {ch!r} at line {start_line}, col {start_col}")
